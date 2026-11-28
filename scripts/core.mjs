@@ -1,7 +1,7 @@
 /** Pure adapters between Settlement Tile Manager's UI and settlement-core's tile contract. */
 export const MODULE_ID = "settlement-hex-manager";
 export const CORE_ID = "settlement-core";
-export const CORE_MIN_VERSION = "0.3.2";
+export const CORE_MIN_VERSION = "0.3.3";
 
 export const uid = () => globalThis.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export const clampInt = (value, min = 0, max = 999999999) => Math.max(min, Math.min(max, Math.trunc(Number(value) || 0)));
@@ -21,7 +21,7 @@ export function compareVersions(left, right) {
 }
 
 export function checkCoreApi(api) {
-  const required = ["getState", "getTile", "getTiles", "get", "all", "tileDCs", "tileSecurity", "isFullyExplored", "saveTile", "revealTile", "request"];
+  const required = ["getState", "getTile", "getTiles", "get", "all", "tileDCs", "tileSecurity", "isFullyExplored", "activityDC", "workProfile", "saveTile", "revealTile", "addExplore", "request"];
   if (!api || typeof api !== "object") return { ok: false, version: "", missing: ["api"] };
   const missing = required.filter(name => typeof api[name] !== "function");
   return { ok: !missing.length && compareVersions(api.version, CORE_MIN_VERSION) >= 0, version: String(api.version || ""), missing };
@@ -145,3 +145,4 @@ export function migrateLegacyHex(hex, { terrainIds = [], discoverableIds = [] } 
     zone: hex?.zone, owner: hex?.owner, cleared: hex?.cleared, claimed: hex?.claimed, features: hex?.features || []
   });
 }
+

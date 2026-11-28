@@ -110,10 +110,14 @@ function readTags(form) {
     const [id, state] = element.dataset.tagToken.split(":", 2); return [id, state || true];
   }));
 }
-function discoverablePreview(item) {
+function discoverablePreview(item, sid, key) {
   const def = definition("discoverables", item.type) || {};
   const buildings = slotSummary(item.slots);
-  return `<article class="shm-discoverable-preview"><b>${esc(item.name || def.label || item.type || "Discoverable")}</b><span>${esc(def.category || "Uncategorized")} · Tier ${esc(item.tier)}${item.modifier ? ` · ${esc(item.modifier)}` : ""}</span>${buildings ? `<small>Improvements: ${esc(buildings)}</small>` : ""}${gm() && !item.found ? "<small>Hidden from players</small>" : ""}</article>`;
+  let profile = null; try { profile = core().workProfile({ kind: "discoverable", sceneId: sid, key, id: item.id }); } catch (error) { debug("discoverable work profile unavailable", { sceneId: sid, key, id: item.id, error: error.message }); }
+  const resource = def.produces ? (definition("resources", def.produces)?.label || def.produces) : "Specific items";
+  const effects = profile ? [profile.checkBonus ? `${profile.checkBonus > 0 ? "+" : ""}${profile.checkBonus} check` : "", profile.bonusResources ? `+${profile.bonusResources} bonus resource${profile.bonusResources === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") : "";
+  const work = profile ? `<small><b>Work:</b> ${esc(resource)} · ${esc(profile.die)} · DC ${esc(profile.dc)} · Levels ${esc(profile.levels)} / ${esc(profile.tier)}${effects ? ` · ${esc(effects)}` : ""}</small>` : `<small>Levels ${esc(item.slots?.length || 0)} / ${esc(item.tier)}</small>`;
+  return `<article class="shm-discoverable-preview"><b>${esc(item.name || def.label || item.type || "Discoverable")}</b><span>${esc(def.category || "Uncategorized")} · Tier ${esc(item.tier)}${item.modifier ? ` · ${esc(item.modifier)}` : ""}</span>${work}${buildings ? `<small>Improvements: ${esc(buildings)}</small>` : ""}${gm() && !item.found ? "<small>Hidden from players</small>" : ""}</article>`;
 }
 
 function rightUiBoundary() { const edges = [...document.querySelectorAll("#ui-right,#sidebar")].map(element => element.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0 && rect.left > 0).map(rect => rect.left); return edges.length ? Math.min(...edges) : window.innerWidth; }
@@ -151,8 +155,8 @@ function renderModal() {
       return `${value} (${overrides[id] === null || overrides[id] === undefined || overrides[id] === "" ? "Core" : "Override"})`;
     };
     out += `<div class="shm-tile-top">${image(tile.thumbnail)}<div><h3>${esc(tile.name || `Tile ${key}`)}</h3><small>${esc(key)} · ${esc(tile.region || "Unknown region")}</small><p><b>Exploration:</b> ${tile.fullyExplored ? "Fully Explored" : tile.revealed ? `${esc(tile.explores || 0)} / ${esc(dcs.exploresNeeded || 6)}` : "Unrevealed"}</p></div></div><dl>`;
-    for (const [label, value] of [["Terrain", terrain?.label || tile.terrain || "None"], ["Tags", tagText], ["Travel DC", dcText("travel")], ["Explore DC", dcText("explore")], ["Forage DC", dcText("forage")], ["Security", tile.security], ["Cleared", tile.cleared ? "Yes" : "No"], ["Claimed", tile.claimed ? "Yes" : "No"]]) out += `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
-    out += `</dl>${dcs.impassable ? `<small>Travel requires ${esc(dcs.impassable)}.</small>` : ""}<h4>Discoverables</h4>${visibleDiscoverables.map(discoverablePreview).join("") || "<p>No visible discoverables.</p>"}<h4>Points of Interest</h4>${(tile.features || []).map(feature => `<div class="shm-feature-preview">${image(feature.thumbnail)}<div><b>${esc(feature.name || "Point of Interest")}</b><p>${esc(feature.description) || "No description."}</p>${gm() && !feature.revealed ? "<small>GM hidden</small>" : ""}</div></div>`).join("") || "<p>No visible Points of Interest.</p>"}<details class="shm-notes" open><summary>Player Notes</summary><p>${esc(tile.notes) || "None."}</p></details>`;
+    for (const [label, value] of [["Terrain", terrain?.label || tile.terrain || "None"], ["Tags", tagText], ["Travel DC", dcText("travel")], ["Explore DC", dcText("explore")], ["Forage DC", dcText("forage")], ["Work DC", core().activityDC("work")], ["Improve DC", core().activityDC("improve")], ["Security", tile.security], ["Cleared", tile.cleared ? "Yes" : "No"], ["Claimed", tile.claimed ? "Yes" : "No"]]) out += `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`;
+    out += `</dl>${dcs.impassable ? `<small>Travel requires ${esc(dcs.impassable)}.</small>` : ""}${gm() ? `<div class="shm-explore-actions"><b>Successful Explores: ${esc(tile.explores || 0)} / ${esc(dcs.exploresNeeded || 6)}</b>${button("tile-explore", "+1 Explore", 'data-count="1"')}${button("tile-explore", "+2 Critical Explore", 'data-count="2"')}</div>` : ""}<h4>Discoverables</h4>${visibleDiscoverables.map(item => discoverablePreview(item, sid, key)).join("") || "<p>No visible discoverables.</p>"}<h4>Points of Interest</h4>${(tile.features || []).map(feature => `<div class="shm-feature-preview">${image(feature.thumbnail)}<div><b>${esc(feature.name || "Point of Interest")}</b><p>${esc(feature.description) || "No description."}</p>${gm() && !feature.revealed ? "<small>GM hidden</small>" : ""}</div></div>`).join("") || "<p>No visible Points of Interest.</p>"}<details class="shm-notes" open><summary>Player Notes</summary><p>${esc(tile.notes) || "None."}</p></details>`;
     if (gm()) out += `<details><summary>GM Notes</summary><p>${esc(tile.gmNotes) || "None."}</p></details>${button("edit", "Edit Tile Data")} ${button("tile-reveal", tile.revealed ? "Hide Tile" : "Reveal Tile")}`;
   }
   modal.innerHTML = out + "</div>"; mountTagEditor(modal);
@@ -186,10 +190,17 @@ async function modalClick(event) {
     }
     if (action === "tile-delete") { if (!confirm(`Clear Tile Manager presentation data for ${key}? Settlement Core terrain, exploration, discoverables, notes, and Settlement Manager buildings will be kept.`)) return; await clearPresentation(sid, key); modalOpen("tile"); notify("Tile Manager presentation data cleared."); return; }
     if (action === "tile-reveal") { const tile = existingTile(sid, key); await core().revealTile(sid, key, !tile?.revealed); return; }
+    if (action === "tile-explore") { const count = Math.max(1, Math.min(2, Number(target.dataset.count) || 1)); await core().addExplore(sid, key, count); debug("tile explore added", { sceneId: sid, key, count }); return; }
   } catch (error) { console.error(ID, error); notify(error.message, "error"); }
 }
 
 function pointFromEvent(event) { if (!canvas?.ready || !canvas.grid) return null; const world = canvas.canvasCoordinatesFromClient({ x: event.clientX, y: event.clientY }), offset = canvas.grid.getOffset(world); return Number.isInteger(offset?.i) && Number.isInteger(offset?.j) ? { key: keyOf(offset.i, offset.j), world } : null; }
+function neighbors(sid, key) {
+  if (!canvas?.ready || canvas.scene?.id !== sid || typeof canvas.grid?.getAdjacentOffsets !== "function") return [];
+  const [i, j] = String(key || "").split(",").map(Number); if (!Number.isInteger(i) || !Number.isInteger(j)) return [];
+  const offsets = [...(canvas.grid.getAdjacentOffsets({ i, j }) || [])];
+  return [...new Set(offsets.filter(value => Number.isInteger(value?.i) && Number.isInteger(value?.j)).map(value => keyOf(value.i, value.j)))];
+}
 function gridShape(key) { const [i, j] = key.split(",").map(Number); if (!Number.isInteger(i) || !Number.isInteger(j) || !canvas?.grid) return []; const vertices = canvas.grid.getVertices({ i, j }); if (Array.isArray(vertices) && vertices.length >= 3) return vertices.map(point => ({ x: Number(point.x), y: Number(point.y) })); const center = canvas.grid.getCenterPoint({ i, j }), shape = canvas.grid.getShape(); return center && Array.isArray(shape) ? shape.map(point => ({ x: center.x + point.x, y: center.y + point.y })) : []; }
 function strokeHex(key, color, alpha = 0, width = Math.max(1, canvas.grid.size / 100)) { const points = gridShape(key); if (!points.length || !graphics) return; if (typeof graphics.fill === "function" && typeof graphics.stroke === "function") { graphics.moveTo(points[0].x, points[0].y); for (const point of points.slice(1)) graphics.lineTo(point.x, point.y); graphics.closePath(); if (alpha > 0) graphics.fill({ color, alpha }); graphics.stroke({ color, width, alpha: .95 }); return; } if (typeof graphics.drawPolygon === "function") { graphics.lineStyle?.(width, color, .95); if (alpha > 0) graphics.beginFill?.(color, alpha); graphics.drawPolygon(points.flatMap(point => [point.x, point.y])); if (alpha > 0) graphics.endFill?.(); } }
 function renderOverlay() {
@@ -203,7 +214,7 @@ function renderOverlay() {
 function clearHover(reason = "pointer left tile") { const changed = hoverKey !== null; hoverKey = null; if (changed) { renderOverlay(); debug("tile hover cleared", { reason }); } }
 function setTileViewerMode(value) { tileViewerMode = !!value; debug("tile viewer mode changed", { active: tileViewerMode }); if (!tileViewerMode) clearHover("tile viewer disabled"); renderOverlay(); }
 function hoverMove(event) { if (!tileViewerMode || !coreStatus.ok || !canvas?.grid) { clearHover("tile viewer inactive or core unavailable"); return; } const hit = pointFromEvent(event); if (!hit) { clearHover("no grid coordinate"); return; } if (hoverKey === hit.key) return; hoverKey = hit.key; debug("tile hover changed", { key: hit.key, hasTileData: !!existingTile(sceneId(), hit.key) }); renderOverlay(); }
-function tileClick(event) { const accepted = tileViewerMode && event.button === 0 && coreStatus.ok && !!canvas?.grid && !!game.settings.get(ID, "enableSelection"); if (!accepted) return; const hit = pointFromEvent(event); if (!hit) return; const tile = existingTile(sceneId(), hit.key); if (!tile && !gm()) return; active = { sceneId: sceneId(), key: hit.key }; debug("tile selected", { ...active, hasTileData: !!tile, isGM: gm() }); modalOpen(tile ? "tile" : "edit"); event.preventDefault(); }
+function tileClick(event) { const accepted = tileViewerMode && event.button === 0 && coreStatus.ok && !!canvas?.grid && !!game.settings.get(ID, "enableSelection"); if (!accepted) return; const hit = pointFromEvent(event); if (!hit) return; const tile = existingTile(sceneId(), hit.key); if (!tile && !gm()) return; active = { sceneId: sceneId(), key: hit.key }; debug("tile selected", { ...active, hasTileData: !!tile, isGM: gm() }); Hooks.callAll("settlementHexManager.tileSelected", { ...active }); modalOpen(tile ? "tile" : "edit"); event.preventDefault(); }
 function connectCanvas() { for (const [element, name, handler] of canvasHandlers) element.removeEventListener(name, handler, true); canvasHandlers = []; canvasElement = canvas?.app?.canvas || canvas?.app?.view || document.querySelector("#board canvas"); if (!canvasElement) return; for (const [name, handler] of [["pointermove", hoverMove], ["pointerleave", () => clearHover("pointer left canvas")], ["pointerdown", tileClick]]) { canvasElement.addEventListener(name, handler, true); canvasHandlers.push([canvasElement, name, handler]); } renderOverlay(); }
 
 function isHostGM() { if (!gm()) return false; const first = game.users.filter(user => user.active && user.isGM).sort((a, b) => a.id.localeCompare(b.id))[0]; return first?.id === game.user.id; }
@@ -222,6 +233,28 @@ async function migrateLegacyStore() {
   await game.settings.set(ID, "coreMigration", "done");
   if (migrated || skipped) notify(`Settlement Tile Manager moved ${migrated} legacy tile(s) into Settlement Core${skipped ? ` and skipped ${skipped} existing Core tile(s)` : ""}. The old journal was kept as a backup.`);
 }
+async function migrateLandmarkFeatureItems() {
+  if (!isHostGM() || game.settings.get(ID, "landmarkTypeMigration") === "done") return;
+  const legacyType = `${ID}.landmarkFeature`;
+  const legacyItems = game.items.filter(item => item.type === legacyType);
+  let migrated = 0, replaced = 0;
+  for (const item of legacyItems) {
+    try {
+      await item.update({ type: LANDMARK_TYPE });
+    } catch (updateError) {
+      const source = item.toObject(); delete source._id; source.type = LANDMARK_TYPE;
+      const ItemClass = CONFIG.Item.documentClass || globalThis.Item;
+      const replacement = await ItemClass?.create(source);
+      if (!replacement) throw updateError;
+      await item.delete();
+      replaced++;
+      console.warn(ID, `Recreated legacy Landmark Feature Item ${item.name} because Foundry would not update its type in place. Its UUID changed to ${replacement.uuid}.`, updateError);
+    }
+    migrated++;
+  }
+  await game.settings.set(ID, "landmarkTypeMigration", "done");
+  if (migrated) notify(`Settlement Tile Manager migrated ${migrated} Landmark Feature Item${migrated === 1 ? "" : "s"} to the landmarkFeature subtype${replaced ? `; ${replaced} had to be recreated` : ""}.`);
+}
 function registerDocumentModel() { const fields = foundry.data.fields; class LandmarkFeatureDataModel extends foundry.abstract.TypeDataModel { static defineSchema() { return { description: new fields.HTMLField({ required: false, blank: true, initial: "" }) }; } } Object.assign(CONFIG.Item.dataModels, { [LANDMARK_TYPE]: LandmarkFeatureDataModel }); CONFIG.Item.typeLabels ??= {}; CONFIG.Item.typeLabels[LANDMARK_TYPE] = "TYPES.Item.landmarkFeature"; CONFIG.Item.typeIcons ??= {}; CONFIG.Item.typeIcons[LANDMARK_TYPE] = "fa-solid fa-map-location-dot"; }
 
 Hooks.once("settlementCore.register", api => connectCore(api));
@@ -232,9 +265,11 @@ Hooks.once("init", () => {
   game.settings.register(ID, "enableSelection", { name: "Enable normal click Tile Viewer", hint: "May open beside Settlement Manager's Hex Buildings panel when both tools are active.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(ID, "debugLogging", { name: "Enable Settlement Tile Manager debug console logs", scope: "client", config: true, type: Boolean, default: false });
   game.settings.register(ID, "coreMigration", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(ID, "landmarkTypeMigration", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "deleteAllTileData", { name: "Clear all Tile Manager presentation data", hint: "GM-only. Clears this module's images, region/zone, claimed state, and Points of Interest. Settlement Core tiles and Settlement Manager data are kept.", scope: "world", config: true, type: Boolean, default: false, onChange: async enabled => { if (!enabled || !gm()) return; try { if (!confirm("Clear ALL Settlement Tile Manager presentation data? Core terrain, exploration, discoverables, notes, and buildings will be kept.")) return; const entries = Object.entries(core().getState().tiles || {}).flatMap(([sid, tiles]) => Object.entries(tiles || {}).filter(([, tile]) => tile.ext?.[ID]).map(([key]) => [sid, key])); for (const [sid, key] of entries) await clearPresentation(sid, key); notify(`Cleared Tile Manager presentation data from ${entries.length} Core tile records.`); } catch (error) { console.error(ID, error); notify(error.message, "error"); } finally { if (game.settings.get(ID, "deleteAllTileData")) await game.settings.set(ID, "deleteAllTileData", false); } } });
-  game.modules.get(ID).api = { showTileViewer: () => modalOpen("tile"), getTile: (sid, key) => displayTile(sid, key), saveTile: (sid, key, draft) => core().saveTile(sid, key, toCorePatch(draft, existingTile(sid, key))), deleteTile: clearPresentation, clearTilePresentation: clearPresentation, get core() { return coreApi; } };
+  game.modules.get(ID).api = { showTileViewer: () => modalOpen("tile"), getTile: (sid, key) => displayTile(sid, key), saveTile: (sid, key, draft) => core().saveTile(sid, key, toCorePatch(draft, existingTile(sid, key))), neighbors, deleteTile: clearPresentation, clearTilePresentation: clearPresentation, get core() { return coreApi; } };
 });
-Hooks.once("ready", () => { connectCore(); if (!coreStatus.ok && gm()) notify(`Settlement Tile Manager needs Settlement Core ${CORE_MIN_VERSION}+ to be active.`, "error"); });
+Hooks.once("ready", async () => { connectCore(); try { await migrateLandmarkFeatureItems(); } catch (error) { console.error(ID, "Landmark Feature Item migration failed", error); notify(`Landmark Feature Item migration failed: ${error.message}`, "error"); } if (!coreStatus.ok && gm()) notify(`Settlement Tile Manager needs Settlement Core ${CORE_MIN_VERSION}+ to be active.`, "error"); });
 Hooks.on("canvasReady", () => { connectCore(); connectCanvas(); dataChanged(); });
 Hooks.on("getSceneControlButtons", controls => { const group = Array.isArray(controls) ? controls.find(value => value.name === "token" || value.name === "tokens" || value.name === "measure") : (controls.tokens || controls.token || controls.measure || Object.values(controls).find(value => value?.tools)); if (!group?.tools) return; const tool = { name: "shm-tile", title: "Tile Viewer", icon: "fa-solid fa-map", toggle: true, active: tileViewerMode, visible: coreStatus.ok, onChange: (eventOrActive, activeValue) => setTileViewerMode(typeof activeValue === "boolean" ? activeValue : !!eventOrActive), onClick: activeValue => setTileViewerMode(!!activeValue) }; if (Array.isArray(group.tools)) group.tools.push(tool); else group.tools[tool.name] = { ...tool, order: Object.keys(group.tools).length }; });
+

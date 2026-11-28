@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MODULE_ID, checkCoreApi, compareVersions, tileMeta, viewTile, toCorePatch, migrateLegacyHex } from "../scripts/core.mjs";
 
-const api = Object.fromEntries(["getState", "getTile", "getTiles", "get", "all", "tileDCs", "tileSecurity", "isFullyExplored", "saveTile", "revealTile", "request"].map(name => [name, () => {}]));
-api.version = "0.3.2";
+const api = Object.fromEntries(["getState", "getTile", "getTiles", "get", "all", "tileDCs", "tileSecurity", "isFullyExplored", "saveTile", "revealTile", "request", "activityDC", "workProfile", "addExplore"].map(name => [name, () => {}]));
+api.version = "0.3.3";
 
-test("requires the Settlement Core 0.3.2 API contract", () => {
+test("requires the Settlement Core 0.3.3 API contract", () => {
   assert.equal(checkCoreApi(api).ok, true);
   assert.equal(checkCoreApi({ ...api, version: "0.2.1" }).ok, false);
   assert.deepEqual(checkCoreApi({ ...api, saveTile: undefined }).missing, ["saveTile"]);
@@ -58,12 +58,14 @@ test("legacy private-store tiles migrate into the Core contract", () => {
   assert.match(patch.discoverables[0].notes, /Legacy improvements/);
 });
 
-test("Landmark Feature uses the manifest subtype without a dotted runtime alias", () => {
+test("Landmark Feature uses the plain manifest subtype and migrates the dotted legacy type", () => {
   const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
   const runtime = readFileSync(new URL("../scripts/module.mjs", import.meta.url), "utf8");
   assert.ok(manifest.documentTypes.Item.landmarkFeature);
   assert.match(runtime, /const LANDMARK_TYPE = "landmarkFeature";/);
-  assert.doesNotMatch(runtime, /settlement-hex-manager\.landmarkFeature/);
+  assert.match(runtime, /migrateLandmarkFeatureItems/);
+  assert.match(runtime, /const legacyType = `\$\{ID\}\.landmarkFeature`/);
+  assert.match(runtime, /item\.update\(\{ type: LANDMARK_TYPE \}\)/);
 });
 
 test("Tile Viewer exposes Core tile facts, DC sources, and collapsible player notes", () => {
@@ -77,3 +79,16 @@ test("Tile Viewer exposes Core tile facts, DC sources, and collapsible player no
   assert.match(runtime, /<details class="shm-notes" open><summary>Player Notes<\/summary>/);
   assert.match(styles, /\.shm-modal-body dt[^}]*color:#171717/);
 });
+
+test("v0.3.1 exposes tile integrations and Core-driven viewer actions", () => {
+  const runtime = readFileSync(new URL("../scripts/module.mjs", import.meta.url), "utf8");
+  assert.match(runtime, /getAdjacentOffsets\(\{ i, j \}\)/);
+  assert.match(runtime, /saveTile:[^}]+neighbors,/s);
+  assert.match(runtime, /Hooks\.callAll\("settlementHexManager\.tileSelected", \{ \.\.\.active \}\)/);
+  assert.match(runtime, /core\(\)\.addExplore\(sid, key, count\)/);
+  assert.match(runtime, /core\(\)\.workProfile\(\{ kind: "discoverable", sceneId: sid, key, id: item\.id \}\)/);
+  assert.match(runtime, /core\(\)\.activityDC\("work"\)/);
+  assert.match(runtime, /core\(\)\.activityDC\("improve"\)/);
+  assert.match(runtime, /Levels \$\{esc\(profile\.levels\)\} \/ \$\{esc\(profile\.tier\)\}/);
+});
+

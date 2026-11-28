@@ -1,11 +1,11 @@
-# Settlement Tile Manager — v0.3.0 beta
+# Settlement Tile Manager — v0.3.1 beta
 
 A Foundry VTT v14 viewer and editor for tiles owned by **Settlement Core**. This module supplies the map UI; Settlement Core is the single source of truth for tile records, terrain and tag definitions, exploration, discoverables, calculated DCs, player visibility, building slots, and persistence.
 
 ## Requirements
 
 - Foundry VTT 14.
-- [Settlement Core](https://github.com/FVTT-Mods-Hawthorne/settlement-core-module) 0.3.2 or later.
+- [Settlement Core](https://github.com/FVTT-Mods-Hawthorne/settlement-core-module) 0.3.3 or later.
 - Optional: [Settlement Manager](https://github.com/FridgeboyAI/settlement-manager-module/tree/test). Both modules operate on the same Core tiles.
 
 Install using:
@@ -25,7 +25,9 @@ Enable **Tile Viewer** in Scene controls, then click a Scene grid tile.
 - Gold outline: claimed tile. Claimed is Tile Manager presentation metadata stored in Core's extension envelope.
 - No outlines or click interception while Tile Viewer mode is off.
 
-The Tile Viewer renders terrain, Core tags, cleared/claimed state, and DCs from the selected Core tile. DCs are marked **Core** when calculated normally and **Override** when the GM supplied an exact tile value. Player Notes are always included in the player-facing viewer and begin expanded, with a header that can collapse the section.
+The Tile Viewer renders terrain, Core tags, cleared/claimed state, and DCs from the selected Core tile. Travel, Explore, and Forage are marked **Core** when calculated normally and **Override** when the GM supplied an exact tile value. Work and Improve use Settlement Core's activity DCs. Player Notes are always included in the player-facing viewer and begin expanded, with a header that can collapse the section.
+
+GMs can record a successful Explore directly from the Viewer with **+1 Explore** or **+2 Critical Explore**. Discoverables show their Core Work profile: produced resource, die, DC, improvement effects, and improvement levels used versus tier.
 
 The GM editor uses Settlement Core's live registries for:
 
@@ -76,8 +78,11 @@ const tiles = game.modules.get("settlement-hex-manager").api;
 - `tiles.showTileViewer()` opens the current viewer.
 - `tiles.getTile(sceneId, key)` returns the UI view of the Core tile.
 - `await tiles.saveTile(sceneId, key, draft)` saves through Core's GM-hosted pipeline.
+- `tiles.neighbors(sceneId, key)` returns adjacent `"row,col"` keys for the currently displayed Scene using Foundry's grid geometry.
 - `await tiles.deleteTile(sceneId, key)` clears Tile Manager's presentation extension while preserving the shared Core tile. `clearTilePresentation` is an explicit alias.
 - `tiles.core` exposes the connected Settlement Core API for diagnostics only.
+
+Every accepted tile click also fires `settlementHexManager.tileSelected` with `{ sceneId, key }`, allowing Teams and Settlement Manager to react without adding another canvas listener.
 
 For rules, building, settlement, or raw tile operations, use `game.modules.get("settlement-core").api` directly.
 
@@ -94,6 +99,8 @@ Landmark Features are **Items**, not Journal Entries. To create one:
 
 Tile Points of Interest are still edited directly in Tile Manager. Landmark Feature Items are independent reusable records and are not automatically attached to a tile.
 
+On the first host-GM load, legacy Items whose subtype is `settlement-hex-manager.landmarkFeature` are automatically moved to the plain `landmarkFeature` subtype. Items are updated in place whenever Foundry permits it.
+
 ## Development
 
 ```sh
@@ -107,3 +114,4 @@ See [HANDOFF.md](HANDOFF.md) for schemas, ownership boundaries, lifecycle hooks,
 ## License
 
 MIT. See [LICENSE](LICENSE).
+

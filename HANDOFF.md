@@ -1,6 +1,6 @@
 # Settlement Tile Manager handoff
 
-This describes version `0.3.0`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
+This describes version `0.3.1`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
 
 ## Ownership boundary
 
@@ -26,7 +26,7 @@ Settlement Manager owns settlement procedures and building UI. It reads and writ
 
 | Path | Responsibility |
 | --- | --- |
-| `module.json` | Requires Settlement Core 0.3.2+, declares the stable update manifest and versioned release ZIP. |
+| `module.json` | Requires Settlement Core 0.3.3+, declares the stable update manifest and versioned release ZIP. |
 | `scripts/core.mjs` | Pure Core contract checks, UI projection, save-patch construction, and legacy conversion. |
 | `scripts/module.mjs` | Foundry hooks, UI, Core calls, canvas events, outlines, settings, and migration orchestration. |
 | `styles/module.css` | Viewer/Manager presentation. |
@@ -34,15 +34,16 @@ Settlement Manager owns settlement procedures and building UI. It reads and writ
 
 ## Dependency contract
 
-`checkCoreApi()` requires Settlement Core 0.3.2 or later and these calls:
+`checkCoreApi()` requires Settlement Core 0.3.3 or later and these calls:
 
 ```text
 getState, getTile, getTiles, get, all,
 tileDCs, tileSecurity, isFullyExplored,
-saveTile, revealTile, request
+saveTile, revealTile, request,
+activityDC, workProfile, addExplore
 ```
 
-Core must report version `0.3.2` or newer. The shared contract supports optional exact `dcs.travel`, `dcs.explore`, and `dcs.forage` overrides.
+Core must report version `0.3.3` or newer. The shared contract supports optional exact `dcs.travel`, `dcs.explore`, and `dcs.forage` overrides.
 
 The runtime connects during `settlementCore.register` and refreshes during `settlementCore.ready`. It re-renders on `settlementCore.changed`.
 
@@ -111,7 +112,7 @@ There is no Tile Manager socket, journal write, Scene flag, public-map cache, or
 
 The viewer reads terrain, tags, cleared/claimed presentation state, and calculated DCs from the projected Core tile. It labels exact `tile.dcs` values as overrides and all other results as Core calculations. Player Notes are rendered for both GMs and players inside an initially open collapsible section; GM Notes remain GM-only.
 
-The Landmark Feature Item subtype is registered as the plain `landmarkFeature` ID declared in `module.json`. Do not namespace it with a dot: other modules may interpolate document subtype IDs into selectors without escaping them. This release intentionally does not migrate Items created with the former `settlement-hex-manager.landmarkFeature` runtime ID.
+The Landmark Feature Item subtype is registered as the plain `landmarkFeature` ID declared in `module.json`. Do not namespace it with a dot: other modules may interpolate document subtype IDs into selectors without escaping them. The host GM automatically migrates Items with the former `settlement-hex-manager.landmarkFeature` runtime ID. It first updates the type in place; if Foundry rejects that update, it recreates the Item with the plain type, deletes the old Item only after creation succeeds, and logs the changed UUID.
 
 ## Canvas and Settlement Manager coexistence
 
@@ -134,12 +135,13 @@ Do not hard-code campaign terrain, tags, or discoverables in this module.
 - Discoverable options come from `core.all("discoverables")`.
 - Labels and categories come from `core.get(kind, id)`.
 - Building labels shown on existing slots come from `core.get("buildings", id)`.
+- Viewer Work profiles come from `core.workProfile(...)`; activity DCs come from `core.activityDC(...)`.
 
 This allows the Liftland content set or another module to replace definitions without a Tile Manager release.
 
 ## Legacy migration
 
-The hidden world setting `coreMigration` prevents repeated imports. Only the lowest-ID active GM performs migration.
+The hidden world settings `coreMigration` and `landmarkTypeMigration` prevent repeated imports. Only the lowest-ID active GM performs migration.
 
 The importer reads, but never deletes or rewrites:
 
@@ -173,11 +175,14 @@ game.modules.get("settlement-hex-manager").api
 - `showTileViewer()` opens the UI.
 - `getTile(sceneId, key)` returns a projected Core tile with Tile Manager metadata and computed values.
 - `saveTile(sceneId, key, draft)` converts and saves through Core.
+- `neighbors(sceneId, key)` returns the adjacent `"row,col"` keys for the active matching Scene using `canvas.grid.getAdjacentOffsets()`.
 - `deleteTile(sceneId, key)` clears only Tile Manager's extension (safe backward-compatible behavior).
 - `clearTilePresentation(sceneId, key)` is the explicit alias for that operation.
 - `core` is the connected Core API reference for diagnostics.
 
 New integrations should prefer Settlement Core's API. Tile Manager's API exists for UI-oriented callers and backward compatibility.
+
+An accepted tile click fires `Hooks.callAll("settlementHexManager.tileSelected", { sceneId, key })`. Other modules should subscribe to this hook instead of adding duplicate canvas listeners.
 
 ## Safe extension rules
 
@@ -193,3 +198,4 @@ New integrations should prefer Settlement Core's API. Tile Manager's API exists 
 ## Release procedure
 
 Increment the last numeric version component unless explicitly told otherwise. Update the manifest URLs, README, handoff, and workflow notes. Run the Node tests and syntax checks. Publishing `main` lets the existing workflow create the prerelease and upload the versioned ZIP plus `module.json`.
+
