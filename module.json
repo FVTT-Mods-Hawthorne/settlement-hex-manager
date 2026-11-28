@@ -2,7 +2,7 @@
   "id": "settlement-hex-manager",
   "title": "Settlement Tile Manager",
   "description": "Settlement Core tile viewer and editor with terrain, exploration, discoverables, Points of Interest, player-safe views, and Settlement Manager interoperability.",
-  "version": "0.2.2.12",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "Community prototype"
@@ -47,5 +47,5 @@
   "manifest": "https://raw.githubusercontent.com/FVTT-Mods-Hawthorne/settlement-hex-manager/main/module.json",
   "license": "MIT",
   "url": "https://github.com/FVTT-Mods-Hawthorne/settlement-hex-manager",
-  "download": "https://github.com/FVTT-Mods-Hawthorne/settlement-hex-manager/releases/download/v0.2.2.12/settlement-tile-manager-v0.2.2.12.zip"
+  "download": "https://github.com/FVTT-Mods-Hawthorne/settlement-hex-manager/releases/download/v0.3.0/settlement-tile-manager-v0.3.0.zip"
 }

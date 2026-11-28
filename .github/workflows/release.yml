@@ -50,7 +50,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --title "$RELEASE_TAG beta" \
-              --notes "Settlement Tile Manager v0.2.2.12 aligns the Landmark Feature Item subtype with the manifest's plain landmarkFeature ID, avoiding invalid selectors in modules such as PDF Pager. It also documents how to create Landmark Feature Items. No legacy namespaced subtype migration is performed. Includes module.json and an installable ZIP." \
+              --notes "Settlement Tile Manager v0.3.0 improves Tile Viewer readability with black content text, always-available collapsible Player Notes, explicit Core-versus-Override DC labels, and terrain, tag, cleared, and claimed values read from the selected Core tile. Includes module.json and an installable ZIP." \
               --prerelease \
               --target "$GITHUB_SHA"
           fi

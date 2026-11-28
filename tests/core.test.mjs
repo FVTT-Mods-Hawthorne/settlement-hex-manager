@@ -65,3 +65,15 @@ test("Landmark Feature uses the manifest subtype without a dotted runtime alias"
   assert.match(runtime, /const LANDMARK_TYPE = "landmarkFeature";/);
   assert.doesNotMatch(runtime, /settlement-hex-manager\.landmarkFeature/);
 });
+
+test("Tile Viewer exposes Core tile facts, DC sources, and collapsible player notes", () => {
+  const runtime = readFileSync(new URL("../scripts/module.mjs", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../styles/module.css", import.meta.url), "utf8");
+  assert.match(runtime, /\["Terrain", terrain\?\.label/);
+  assert.match(runtime, /\["Tags", tagText\]/);
+  assert.match(runtime, /\["Cleared", tile\.cleared \? "Yes" : "No"\]/);
+  assert.match(runtime, /\["Claimed", tile\.claimed \? "Yes" : "No"\]/);
+  assert.match(runtime, /\? "Core" : "Override"/);
+  assert.match(runtime, /<details class="shm-notes" open><summary>Player Notes<\/summary>/);
+  assert.match(styles, /\.shm-modal-body dt[^}]*color:#171717/);
+});

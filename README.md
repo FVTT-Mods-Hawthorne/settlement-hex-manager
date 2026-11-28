@@ -1,4 +1,4 @@
-# Settlement Tile Manager — v0.2.2.12 beta
+# Settlement Tile Manager — v0.3.0 beta
 
 A Foundry VTT v14 viewer and editor for tiles owned by **Settlement Core**. This module supplies the map UI; Settlement Core is the single source of truth for tile records, terrain and tag definitions, exploration, discoverables, calculated DCs, player visibility, building slots, and persistence.
 
@@ -24,6 +24,8 @@ Enable **Tile Viewer** in Scene controls, then click a Scene grid tile.
 - Blue outline: revealed Core tile.
 - Gold outline: claimed tile. Claimed is Tile Manager presentation metadata stored in Core's extension envelope.
 - No outlines or click interception while Tile Viewer mode is off.
+
+The Tile Viewer renders terrain, Core tags, cleared/claimed state, and DCs from the selected Core tile. DCs are marked **Core** when calculated normally and **Override** when the GM supplied an exact tile value. Player Notes are always included in the player-facing viewer and begin expanded, with a header that can collapse the section.
 
 The GM editor uses Settlement Core's live registries for:
 
