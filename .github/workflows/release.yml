@@ -50,7 +50,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --title "$RELEASE_TAG beta" \
-              --notes "Settlement Tile Manager v0.2.2.11 moves automatic updates to a permanent main-branch manifest URL and requires Settlement Core 0.3.2. It retains tile DC overrides, Pathfinder-style Core tag entry, and plain Point of Interest descriptions. Includes module.json and an installable ZIP." \
+              --notes "Settlement Tile Manager v0.2.2.12 aligns the Landmark Feature Item subtype with the manifest's plain landmarkFeature ID, avoiding invalid selectors in modules such as PDF Pager. It also documents how to create Landmark Feature Items. No legacy namespaced subtype migration is performed. Includes module.json and an installable ZIP." \
               --prerelease \
               --target "$GITHUB_SHA"
           fi

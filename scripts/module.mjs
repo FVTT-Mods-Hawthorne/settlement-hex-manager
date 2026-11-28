@@ -1,6 +1,6 @@
 import { MODULE_ID as ID, CORE_ID, CORE_MIN_VERSION, uid, keyOf, checkCoreApi, viewTile, toCorePatch, migrateLegacyHex } from "./core.mjs";
 
-const LANDMARK_TYPE = `${ID}.landmarkFeature`;
+const LANDMARK_TYPE = "landmarkFeature";
 const esc = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const clone = value => structuredClone(value);
 const gm = () => !!game.user?.isGM;

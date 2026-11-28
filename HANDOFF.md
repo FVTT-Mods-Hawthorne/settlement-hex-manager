@@ -1,6 +1,6 @@
 # Settlement Tile Manager handoff
 
-This describes version `0.2.2.11`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
+This describes version `0.2.2.12`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
 
 ## Ownership boundary
 
@@ -108,6 +108,8 @@ Core strips every extension's `gm` object from player state. Tile Manager also s
 8. Tile Manager re-renders the modal and outlines from Core's new state.
 
 There is no Tile Manager socket, journal write, Scene flag, public-map cache, or independent authority election after migration.
+
+The Landmark Feature Item subtype is registered as the plain `landmarkFeature` ID declared in `module.json`. Do not namespace it with a dot: other modules may interpolate document subtype IDs into selectors without escaping them. This release intentionally does not migrate Items created with the former `settlement-hex-manager.landmarkFeature` runtime ID.
 
 ## Canvas and Settlement Manager coexistence
 

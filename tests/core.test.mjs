@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MODULE_ID, checkCoreApi, compareVersions, tileMeta, viewTile, toCorePatch, migrateLegacyHex } from "../scripts/core.mjs";
 
@@ -55,4 +56,12 @@ test("legacy private-store tiles migrate into the Core contract", () => {
   assert.equal(patch.revealed, true);
   assert.equal(patch.discoverables[0].type, "stone-outcrop");
   assert.match(patch.discoverables[0].notes, /Legacy improvements/);
+});
+
+test("Landmark Feature uses the manifest subtype without a dotted runtime alias", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
+  const runtime = readFileSync(new URL("../scripts/module.mjs", import.meta.url), "utf8");
+  assert.ok(manifest.documentTypes.Item.landmarkFeature);
+  assert.match(runtime, /const LANDMARK_TYPE = "landmarkFeature";/);
+  assert.doesNotMatch(runtime, /settlement-hex-manager\.landmarkFeature/);
 });

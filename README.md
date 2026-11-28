@@ -1,4 +1,4 @@
-# Settlement Tile Manager — v0.2.2.11 beta
+# Settlement Tile Manager — v0.2.2.12 beta
 
 A Foundry VTT v14 viewer and editor for tiles owned by **Settlement Core**. This module supplies the map UI; Settlement Core is the single source of truth for tile records, terrain and tag definitions, exploration, discoverables, calculated DCs, player visibility, building slots, and persistence.
 
@@ -78,6 +78,19 @@ const tiles = game.modules.get("settlement-hex-manager").api;
 - `tiles.core` exposes the connected Settlement Core API for diagnostics only.
 
 For rules, building, settlement, or raw tile operations, use `game.modules.get("settlement-core").api` directly.
+
+## Creating Landmark Feature entries
+
+Landmark Features are **Items**, not Journal Entries. To create one:
+
+1. Open Foundry's **Items** directory in the right sidebar.
+2. Select **Create Item**.
+3. Enter the landmark's name.
+4. Choose **Landmark Feature** as the Item type.
+5. Create the Item, open it, and enter its description.
+6. Use folders in the Items directory to organize landmarks by region, settlement, or campaign chapter.
+
+Tile Points of Interest are still edited directly in Tile Manager. Landmark Feature Items are independent reusable records and are not automatically attached to a tile.
 
 ## Development
 
