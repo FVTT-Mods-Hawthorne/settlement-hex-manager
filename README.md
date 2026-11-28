@@ -1,4 +1,4 @@
-# Settlement Tile Manager — v0.3.3 beta
+# Settlement Tile Manager — v0.3.4 beta
 
 A Foundry VTT v14 viewer and editor for tiles owned by **Settlement Core**. This module supplies the map UI; Settlement Core is the single source of truth for tile records, terrain and tag definitions, exploration, discoverables, calculated DCs, player visibility, building slots, and persistence.
 
@@ -22,7 +22,7 @@ Enable **Tile Viewer** in Scene controls, then click a Scene grid tile.
 
 - Green outline: currently hovered tile.
 - No persistent outline: unexplored tile.
-- Grey outline: revealed tile with zero successful Explores.
+- No persistent outline: zero successful Explores, including revealed tiles.
 - Blue outline: revealed tile with one to five successful Explores.
 - Gold outline: fully explored tile with six or more successful Explores.
 - Gold outline with an inset white outline: a Secure tile, using Settlement Core's Security rule.

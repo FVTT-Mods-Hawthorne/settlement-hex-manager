@@ -217,7 +217,7 @@ function renderOverlay() {
   const parent = canvas.interface || canvas.stage;
   if (!graphics || graphics.destroyed || graphics.parent !== parent) { try { graphics?.destroy?.(); } catch {} graphics = new PIXI.Graphics(); graphics.eventMode = "none"; parent.addChild(graphics); }
   graphics.clear?.();
-  for (const tile of core().getTiles(sceneId())) { const meta = displayTile(sceneId(), tile.key); if (meta.secure) { strokeHex(tile.key, 0xd8b45b, 0, Math.max(3, canvas.grid.size / 60)); strokeHex(tile.key, 0xffffff, 0, Math.max(2, canvas.grid.size / 100), Math.max(3, canvas.grid.size / 45)); } else if (meta.fullyExplored) strokeHex(tile.key, 0xd8b45b, 0, Math.max(2, canvas.grid.size / 75)); else if (tile.revealed && Number(tile.explores) <= 0) strokeHex(tile.key, 0x8a8a8a, 0, Math.max(2, canvas.grid.size / 75)); else if (tile.revealed) strokeHex(tile.key, 0x438bd1, 0, Math.max(2, canvas.grid.size / 75)); }
+  for (const tile of core().getTiles(sceneId())) { if (Number(tile.explores || 0) <= 0) continue; const meta = displayTile(sceneId(), tile.key); if (meta.secure) { strokeHex(tile.key, 0xd8b45b, 0, Math.max(3, canvas.grid.size / 60)); strokeHex(tile.key, 0xffffff, 0, Math.max(2, canvas.grid.size / 100), Math.max(3, canvas.grid.size / 45)); } else if (meta.fullyExplored) strokeHex(tile.key, 0xd8b45b, 0, Math.max(2, canvas.grid.size / 75)); else if (tile.revealed) strokeHex(tile.key, 0x438bd1, 0, Math.max(2, canvas.grid.size / 75)); }
   if (hoverKey) strokeHex(hoverKey, 0x35c759, .035, Math.max(4, canvas.grid.size / 28));
 }
 function clearHover(reason = "pointer left tile") { const changed = hoverKey !== null; hoverKey = null; if (changed) { renderOverlay(); debug("tile hover cleared", { reason }); } }

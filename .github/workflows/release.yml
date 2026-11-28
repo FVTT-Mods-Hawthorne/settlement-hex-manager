@@ -50,7 +50,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --title "$RELEASE_TAG beta" \
-              --notes "Settlement Tile Manager v0.3.3 enforces black H1/H2 viewer headings, places note collapse arrows beneath their titles, adds dividers between Explore, Teams, and Discoverables, and gives revealed tiles with zero Explores a grey outline. Includes module.json and an installable ZIP." \
+              --notes "Settlement Tile Manager v0.3.4 restores blue window headers and buttons with white text and removes persistent outlines at zero Explores. Includes module.json and an installable ZIP." \
               --prerelease \
               --target "$GITHUB_SHA"
           fi

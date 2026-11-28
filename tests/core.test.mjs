@@ -92,11 +92,11 @@ test("v0.3.1 exposes tile integrations and Core-driven viewer actions", () => {
   assert.match(runtime, /Levels \$\{esc\(profile\.levels\)\} \/ \$\{esc\(profile\.tier\)\}/);
 });
 
-test("v0.3.3 uses semantic typography, optional Teams, and Core exploration outlines", () => {
+test("v0.3.4 uses semantic typography, optional Teams, and Core exploration outlines", () => {
   const runtime = readFileSync(new URL("../scripts/module.mjs", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../styles/module.css", import.meta.url), "utf8");
   const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.3.3");
+  assert.equal(manifest.version, "0.3.4");
   assert.equal(manifest.relationships.requires.some(value => value.id === "settlement-teams"), false);
   assert.match(runtime, /module\?\.active && typeof module\.api\?\.getTeams === "function"/);
   assert.match(runtime, /team\.location\?\.sceneId === sid && team\.location\?\.hexKey === key/);
@@ -107,7 +107,7 @@ test("v0.3.3 uses semantic typography, optional Teams, and Core exploration outl
   assert.match(runtime, /meta\.secure/);
   assert.match(runtime, /meta\.fullyExplored/);
   assert.match(runtime, /0xffffff/);
-  assert.match(runtime, /0x8a8a8a/);
+  assert.doesNotMatch(runtime, /0x8a8a8a/);
   assert.match(styles, /font-size:12px/);
   assert.match(styles, /text-shadow:none!important/);
   assert.match(styles, /h1,#shm-pane \.shm-modal-body h2\{color:#000!important;-webkit-text-fill-color:#000!important/);

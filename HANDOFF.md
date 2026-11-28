@@ -1,6 +1,6 @@
 # Settlement Tile Manager handoff
 
-This describes version `0.3.3`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
+This describes version `0.3.4`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
 
 ## Ownership boundary
 
@@ -122,7 +122,7 @@ Outlines appear only in Tile Viewer mode and use Settlement Core state:
 
 - Green: hover.
 - None: unrevealed/unexplored.
-- Grey: revealed with zero successful Explores.
+- None: zero successful Explores, including revealed tiles.
 - Blue: revealed with at least one but fewer than the required successful Explores.
 - Gold: `core.isFullyExplored(sceneId, key)`.
 - Gold plus an inset white outline: `core.isSecure(security, population)`. Population is summed from settlements whose home is the tile; a non-home tile is Secure when Core reports positive Security as sufficient for population zero.
