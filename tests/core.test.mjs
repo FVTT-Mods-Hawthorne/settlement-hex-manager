@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { MODULE_ID, checkCoreApi, compareVersions, tileMeta, viewTile, toCorePatch, migrateLegacyHex } from "../scripts/core.mjs";
 
-const api = Object.fromEntries(["getState", "getTile", "getTiles", "get", "all", "tileDCs", "tileSecurity", "isFullyExplored", "saveTile", "revealTile", "request", "activityDC", "workProfile", "addExplore"].map(name => [name, () => {}]));
+const api = Object.fromEntries(["getState", "getTile", "getTiles", "getSettlements", "get", "all", "tileDCs", "tileSecurity", "isSecure", "isFullyExplored", "saveTile", "revealTile", "request", "activityDC", "workProfile", "addExplore"].map(name => [name, () => {}]));
 api.version = "0.3.3";
 
 test("requires the Settlement Core 0.3.3 API contract", () => {
@@ -76,8 +76,8 @@ test("Tile Viewer exposes Core tile facts, DC sources, and collapsible player no
   assert.match(runtime, /\["Cleared", tile\.cleared \? "Yes" : "No"\]/);
   assert.match(runtime, /\["Claimed", tile\.claimed \? "Yes" : "No"\]/);
   assert.match(runtime, /\? "Core" : "Override"/);
-  assert.match(runtime, /<details class="shm-notes" open><summary>Player Notes<\/summary>/);
-  assert.match(styles, /\.shm-modal-body dt[^}]*color:#171717/);
+  assert.match(runtime, /<details class="shm-notes" open><summary><h2>Player Notes<\/h2><\/summary>/);
+  assert.match(styles, /font-family:Arial,sans-serif!important/);
 });
 
 test("v0.3.1 exposes tile integrations and Core-driven viewer actions", () => {
@@ -90,5 +90,24 @@ test("v0.3.1 exposes tile integrations and Core-driven viewer actions", () => {
   assert.match(runtime, /core\(\)\.activityDC\("work"\)/);
   assert.match(runtime, /core\(\)\.activityDC\("improve"\)/);
   assert.match(runtime, /Levels \$\{esc\(profile\.levels\)\} \/ \$\{esc\(profile\.tier\)\}/);
+});
+
+test("v0.3.2 uses semantic typography, optional Teams, and Core exploration outlines", () => {
+  const runtime = readFileSync(new URL("../scripts/module.mjs", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../styles/module.css", import.meta.url), "utf8");
+  const manifest = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
+  assert.equal(manifest.version, "0.3.2");
+  assert.equal(manifest.relationships.requires.some(value => value.id === "settlement-teams"), false);
+  assert.match(runtime, /module\?\.active && typeof module\.api\?\.getTeams === "function"/);
+  assert.match(runtime, /team\.location\?\.sceneId === sid && team\.location\?\.hexKey === key/);
+  assert.match(runtime, /Hooks\.on\("settlementTeams\.changed", \(\) => dataChanged\(\)\)/);
+  assert.match(runtime, /<h1>\$\{esc\(tile\.name/);
+  assert.match(runtime, /<section><h2>Discoverables<\/h2>/);
+  assert.match(runtime, /<h3>\$\{esc\(item\.name/);
+  assert.match(runtime, /meta\.secure/);
+  assert.match(runtime, /meta\.fullyExplored/);
+  assert.match(runtime, /0xffffff/);
+  assert.match(styles, /font-size:12px/);
+  assert.match(styles, /text-shadow:none!important/);
 });
 

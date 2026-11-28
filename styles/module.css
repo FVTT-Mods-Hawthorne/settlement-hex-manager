@@ -10,4 +10,25 @@
 .shm-explore-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;padding:7px;border:1px solid #b79a5b;border-radius:4px;background:#f4ecd8}.shm-explore-actions b{margin-right:auto}.shm-explore-actions button{width:auto;margin:0}
 @media(max-width:800px){#shm-pane{left:12px;top:140px;height:calc(100vh - 152px);max-height:calc(100vh - 152px)}.shm-dc-grid{grid-template-columns:1fr}}
 
+/* Tile Viewer typography hierarchy */
+#shm-pane,#shm-pane *{font-family:Arial,sans-serif!important;color:#000!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#shm-pane{font-size:12px}
+#shm-pane .shm-modal-header{background:#d8d5ca;color:#000}
+#shm-pane .shm-modal-header button{color:#000;background:transparent}
+#shm-pane .shm-modal-body{font-size:12px;line-height:1.4}
+#shm-pane .shm-modal-body p,#shm-pane .shm-modal-body small,#shm-pane .shm-modal-body span,#shm-pane .shm-modal-body button,#shm-pane .shm-modal-body input,#shm-pane .shm-modal-body select,#shm-pane .shm-modal-body textarea{font-size:12px}
+#shm-pane .shm-modal-body h1{font-size:22px;line-height:1.2;font-weight:700;margin:0 0 5px}
+#shm-pane .shm-modal-body h2{font-size:18px;line-height:1.25;font-weight:700;margin:14px 0 6px}
+#shm-pane .shm-modal-body h3{font-size:14px;line-height:1.25;font-weight:700;margin:0 0 2px}
+#shm-pane .shm-modal-body p{margin:2px 0 7px}
+#shm-pane .shm-values{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:8px 0}
+#shm-pane .shm-value{border-bottom:1px solid #bdb7aa;padding-bottom:4px}
+#shm-pane .shm-notes summary,#shm-pane details summary{display:flex;align-items:center;cursor:pointer}
+#shm-pane .shm-notes summary h2,#shm-pane details summary h2{display:inline;margin:10px 0 4px}
+#shm-pane .shm-discoverable-preview p,#shm-pane .shm-feature-preview p{font-size:12px}
+#shm-pane button{background:#d8dde3;color:#000;border-color:#7c8793}
+#shm-pane .shm-tagify .shm-tag-pill{background:#ddd4c5!important;color:#000!important}
+#shm-pane .shm-explore-actions p{margin-right:auto;margin-bottom:0;font-weight:700}
+@media(max-width:800px){#shm-pane .shm-values{grid-template-columns:1fr}}
+
 

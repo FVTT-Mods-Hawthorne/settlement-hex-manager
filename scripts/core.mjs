@@ -21,7 +21,7 @@ export function compareVersions(left, right) {
 }
 
 export function checkCoreApi(api) {
-  const required = ["getState", "getTile", "getTiles", "get", "all", "tileDCs", "tileSecurity", "isFullyExplored", "activityDC", "workProfile", "saveTile", "revealTile", "addExplore", "request"];
+  const required = ["getState", "getTile", "getTiles", "getSettlements", "get", "all", "tileDCs", "tileSecurity", "isSecure", "isFullyExplored", "activityDC", "workProfile", "saveTile", "revealTile", "addExplore", "request"];
   if (!api || typeof api !== "object") return { ok: false, version: "", missing: ["api"] };
   const missing = required.filter(name => typeof api[name] !== "function");
   return { ok: !missing.length && compareVersions(api.version, CORE_MIN_VERSION) >= 0, version: String(api.version || ""), missing };

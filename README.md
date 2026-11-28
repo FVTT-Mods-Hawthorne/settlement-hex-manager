@@ -1,4 +1,4 @@
-# Settlement Tile Manager — v0.3.1 beta
+# Settlement Tile Manager — v0.3.2 beta
 
 A Foundry VTT v14 viewer and editor for tiles owned by **Settlement Core**. This module supplies the map UI; Settlement Core is the single source of truth for tile records, terrain and tag definitions, exploration, discoverables, calculated DCs, player visibility, building slots, and persistence.
 
@@ -21,11 +21,15 @@ This permanent manifest URL is also the automatic-update channel. Release ZIP UR
 Enable **Tile Viewer** in Scene controls, then click a Scene grid tile.
 
 - Green outline: currently hovered tile.
-- Blue outline: revealed Core tile.
-- Gold outline: claimed tile. Claimed is Tile Manager presentation metadata stored in Core's extension envelope.
+- No persistent outline: unexplored tile.
+- Blue outline: revealed tile with fewer than six successful Explores.
+- Gold outline: fully explored tile with six or more successful Explores.
+- Gold outline with an inset white outline: a Secure tile, using Settlement Core's Security rule.
 - No outlines or click interception while Tile Viewer mode is off.
 
 The Tile Viewer renders terrain, Core tags, cleared/claimed state, and DCs from the selected Core tile. Travel, Explore, and Forage are marked **Core** when calculated normally and **Override** when the GM supplied an exact tile value. Work and Improve use Settlement Core's activity DCs. Player Notes are always included in the player-facing viewer and begin expanded, with a header that can collapse the section.
+
+Viewer typography uses Arial in black with a clear hierarchy: the tile name is level 1, section names are level 2, value names are level 3, and body copy is 12px.
 
 GMs can record a successful Explore directly from the Viewer with **+1 Explore** or **+2 Critical Explore**. Discoverables show their Core Work profile: produced resource, die, DC, improvement effects, and improvement levels used versus tier.
 
@@ -53,6 +57,10 @@ Settlement Manager's Hex Buildings panel reads the same Core tile returned by `s
 - Saving discoverables preserves each discoverable's Settlement Manager improvement slots and notes.
 - Tile Manager does not define or calculate building effects, Security, Work profiles, or settlement state.
 - When Tile Viewer and Hex Buildings modes are both active, a click may open both windows; Tile Manager no longer stops the event before Settlement Manager receives it.
+
+## Optional Teams display
+
+When Settlement Teams is active and exposes `getTeams()`, Tile Viewer lists teams whose `location.sceneId` and `location.hexKey` match the selected tile. It refreshes on `settlementTeams.changed`. Settlement Teams is not a declared dependency; all tile, exploration, and Secure-state rules still come from Settlement Core.
 
 ## Visibility
 

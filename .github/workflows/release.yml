@@ -50,7 +50,7 @@ jobs:
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" \
               --title "$RELEASE_TAG beta" \
-              --notes "Settlement Tile Manager v0.3.1 adds grid-neighbor and tile-selection integration APIs, GM Explore buttons, Core Work profiles for discoverables, Work and Improve DCs, and automatic migration of legacy dotted Landmark Feature Item types. Includes module.json and an installable ZIP." \
+              --notes "Settlement Tile Manager v0.3.2 standardizes Tile Viewer typography, optionally displays teams located on the selected hex without adding a Teams dependency, and updates persistent outlines to Unexplored, Revealed, Explored, and Secure states defined from Settlement Core data. Includes module.json and an installable ZIP." \
               --prerelease \
               --target "$GITHUB_SHA"
           fi

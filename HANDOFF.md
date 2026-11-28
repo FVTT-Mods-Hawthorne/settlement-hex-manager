@@ -1,6 +1,6 @@
 # Settlement Tile Manager handoff
 
-This describes version `0.3.1`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
+This describes version `0.3.2`. Settlement Tile Manager is a UI client of Settlement Core rather than an independent tile database.
 
 ## Ownership boundary
 
@@ -110,7 +110,7 @@ Core strips every extension's `gm` object from player state. Tile Manager also s
 
 There is no Tile Manager socket, journal write, Scene flag, public-map cache, or independent authority election after migration.
 
-The viewer reads terrain, tags, cleared/claimed presentation state, and calculated DCs from the projected Core tile. It labels exact `tile.dcs` values as overrides and all other results as Core calculations. Player Notes are rendered for both GMs and players inside an initially open collapsible section; GM Notes remain GM-only.
+The viewer reads terrain, tags, cleared/claimed presentation state, and calculated DCs from the projected Core tile. It labels exact `tile.dcs` values as overrides and all other results as Core calculations. Player Notes are rendered for both GMs and players inside an initially open collapsible section; GM Notes remain GM-only. Viewer typography uses Arial/black throughout: tile title `h1`, section labels `h2`, value labels and record names `h3`, and 12px body text.
 
 The Landmark Feature Item subtype is registered as the plain `landmarkFeature` ID declared in `module.json`. Do not namespace it with a dot: other modules may interpolate document subtype IDs into selectors without escaping them. The host GM automatically migrates Items with the former `settlement-hex-manager.landmarkFeature` runtime ID. It first updates the type in place; if Foundry rejects that update, it recreates the Item with the plain type, deletes the old Item only after creation succeeds, and logs the changed UUID.
 
@@ -118,13 +118,19 @@ The Landmark Feature Item subtype is registered as the plain `landmarkFeature` I
 
 Tile Manager binds to the canvas only while preserving event propagation. It calls `preventDefault()` for its own selection but does not call `stopImmediatePropagation()`. Settlement Manager's Hex Buildings tool listens on the board and can therefore open its panel for the same tile when both tools are enabled.
 
-Outlines appear only in Tile Viewer mode:
+Outlines appear only in Tile Viewer mode and use Settlement Core state:
 
 - Green: hover.
-- Blue: `tile.revealed` and not claimed.
-- Gold: `tile.ext.settlement-hex-manager.public.claimed`.
+- None: unrevealed/unexplored.
+- Blue: revealed with fewer than the required successful Explores.
+- Gold: `core.isFullyExplored(sceneId, key)`.
+- Gold plus an inset white outline: `core.isSecure(security, population)`. Population is summed from settlements whose home is the tile; a non-home tile is Secure when Core reports positive Security as sufficient for population zero.
 
 Persistent outlines draw first and green hover draws last.
+
+## Optional Teams integration
+
+Tile Manager never declares Settlement Teams as a dependency. At render time it checks whether the active `settlement-teams` module exposes `api.getTeams()`, filters returned teams by `team.location.sceneId` and `team.location.hexKey`, and shows matching team names. `settlementTeams.changed` triggers `dataChanged()` so an open viewer refreshes. No Teams schema, persistence, or rules are implemented here; Settlement Core remains the sole required dependency.
 
 ## Definition-driven UI
 
